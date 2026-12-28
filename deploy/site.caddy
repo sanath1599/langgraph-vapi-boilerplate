@@ -1,0 +1,9 @@
+# Installed as /opt/trojan/platform/sites/langgraph-vapi.caddy (source: langgraph-vapi-boilerplate repo, deploy/site.caddy).
+langgraph-vapi-boilerplate.antm.ai, langgraph-vapi-api.65-20-72-205.sslip.io {
+	encode zstd gzip
+	reverse_proxy langgraph-vapi-api-1:4000
+}
+
+langgraph-vapi-boilerplate-uwok.antm.ai, langgraph-vapi-web.65-20-72-205.sslip.io {
+	reverse_proxy langgraph-vapi-web-1:8080
+}
