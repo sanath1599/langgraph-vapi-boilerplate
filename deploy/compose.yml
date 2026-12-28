@@ -1,0 +1,33 @@
+name: langgraph-vapi
+services:
+  api:
+    image: langgraph-vapi-api
+    build: {context: .., dockerfile: deploy/backend.Dockerfile}
+    env_file: ["${APP_ENV_FILE:?set APP_ENV_FILE}"]
+    environment: {DATABASE_URL: "file:/data/appointments.db"}
+    volumes: ["data:/data"]
+    networks: [trojan]          # reached only through the shared Caddy
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1
+    mem_limit: 512m
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+  web:
+    image: langgraph-vapi-web
+    build:
+      context: ..
+      dockerfile: deploy/frontend.Dockerfile
+      args:
+        VITE_API_BASE: https://langgraph-vapi-boilerplate.antm.ai
+        VITE_LLM_SERVER_URL: "${VITE_LLM_SERVER_URL:-}"
+        VITE_DEFAULT_CALLER: "${VITE_DEFAULT_CALLER:-}"
+    networks: [trojan]
+    cpus: 0.5
+    mem_limit: 128m
+    restart: unless-stopped
+    logging: {driver: json-file, options: {max-size: "10m", max-file: "3"}}
+volumes: {data: {}}
+networks:
+  trojan: {external: true}

@@ -334,3 +334,20 @@ The frontend is an **admin dashboard** (ShadCN UI, light/dark theme) protected b
 - **API key auth**: Public routes (caller-id, users, organizations, providers, availability, appointments) can require an `x-api-key` header. Set `REQUIRE_API_KEY=false` in backend `.env` for local dev without a key; set `true` in production and create keys via Admin → API Keys. The custom LLM reads `APPOINTMENT_API_KEY` (or `MOCK_API_KEY`) from its env and sends it as `x-api-key` when calling the backend.
 
 See [backend/docs/API.md](backend/docs/API.md) for admin login, admin endpoints, and API key request/response details.
+
+## Hosted demo
+
+Runs in two containers on our own server (`trojan-app-1`) behind the shared Caddy; no Vercel.
+
+- Admin dashboard (`frontend/`): https://langgraph-vapi-boilerplate-uwok.antm.ai
+- API (`backend/`): https://langgraph-vapi-boilerplate.antm.ai
+
+```bash
+deploy/deploy.sh            # sends the committed code to the server, builds it there and restarts both
+deploy/deploy.sh <commit>   # an older commit, to roll back
+```
+
+- Settings are on the server, never in git: `/opt/trojan/apps/langgraph-vapi/.env` (API: `DEFAULT_ADMIN_*`, `JWT_SECRET`, `DEFAULT_COUNTRY`, `LOG_LEVEL`) and `build.env` (public `VITE_*` values compiled into the dashboard).
+- The API's SQLite database is on the Docker volume `langgraph-vapi_data`. The sample data is loaded once, on the first start.
+- The dashboard's Chat page also needs a LangGraph server (`VITE_LLM_SERVER_URL`), which is not part of this deployment.
+- `deploy/site.caddy` is installed as `/opt/trojan/platform/sites/langgraph-vapi.caddy`.
